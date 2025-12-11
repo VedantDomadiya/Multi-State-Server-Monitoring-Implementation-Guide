@@ -1,0 +1,74 @@
+# C:\Monitoring\prometheus\prometheus.yml
+# Prometheus Configuration for Pilot Site with Remote Write
+# Last Updated: 2024-12-03
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    site: 'pilot_site_01'
+    environment: 'production'
+    region: 'nis_site'
+    cluster: 'kafka-rabbitmq-cluster'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - timeout: 10s
+      api_version: v2
+      static_configs:
+        - targets:
+            - 'localhost:9093'
+
+# Load alert rules
+rule_files:
+  - "alert_rules.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    static_configs:
+      - targets:
+          - 'localhost:9090'
+        labels:
+          component: 'prometheus_server'
+          instance: 'prometheus-01'
+
+  # RabbitMQ metrics
+  - job_name: 'rabbitmq'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - 'localhost:9419'
+        labels:
+          component: 'rabbitmq'
+          instance: 'rabbitmq-01'
+          service: 'message_queue'
+
+  # Kafka JMX metrics
+  - job_name: 'kafka'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - 'localhost:9308'
+        labels:
+          component: 'kafka'
+          instance: 'kafka-broker-01'
+          service: 'streaming'
+
+  # Windows System Metrics (optional - if node_exporter installed)
+  # - job_name: 'windows'
+  #   scrape_interval: 30s
+  #   static_configs:
+  #     - targets:
+  #         - 'localhost:9182'
+  #       labels:
+  #         component: 'system'
+
