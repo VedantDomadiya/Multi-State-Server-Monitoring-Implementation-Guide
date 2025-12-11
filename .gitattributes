@@ -1,0 +1,4 @@
+Grafana/*.msi filter=lfs diff=lfs merge=lfs -text
+Prometheus/*.zip filter=lfs diff=lfs merge=lfs -text
+Exporters/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+Exporters/*.zip filter=lfs diff=lfs merge=lfs -text
